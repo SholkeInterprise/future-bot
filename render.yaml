@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: futures-body-chain-bot
+    runtime: python
+    plan: starter            # free plan 15 min idle par sleep ho jata hai -> bot band. Live ke liye paid plan rakhein.
+    buildCommand: pip install -r requirements.txt
+    # IMPORTANT: --workers 1 hi rakhein. Zyada workers = bot ke multiple copies = duplicate REAL orders.
+    startCommand: gunicorn bot_live1:app --workers 1 --threads 4 --timeout 120 --bind 0.0.0.0:$PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: COINSWITCH_API_KEY
+        sync: false
+      - key: COINSWITCH_SECRET_KEY
+        sync: false
+      - key: DASHBOARD_USER
+        value: admin
+      - key: DASHBOARD_PASSWORD
+        sync: false
+      # --- SAFETY: dono jaan-boojh kar yahan nahi diye. DRY-RUN default. Live ke liye Render dashboard me haath se set karein ---
+      - key: LIVE_ORDERS
+        value: "0"
+      - key: MAX_MARGIN_USDT
+        value: "5"
+      - key: DEFAULT_MARGIN_USDT
+        value: "5"
+      - key: DEFAULT_LEVERAGE
+        value: "5"
+      - key: MAX_DAILY_LOSS_USDT
+        value: "3"
+      - key: MAX_CONSEC_LOSSES
+        value: "3"
+      - key: MAX_TRADES_PER_DAY
+        value: "20"
